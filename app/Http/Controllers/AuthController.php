@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\User;
+use BackedEnum;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -35,8 +37,10 @@ class AuthController extends Controller
         abort_unless($user instanceof User, 500);
         $this->syncLegacyUserSession($user);
 
-        $tujuan = match ($user->role) {
-            'ADMIN_BG' => 'admin.dashboard',
+        $roleValue = $user->role instanceof BackedEnum ? $user->role->value : (string) $user->role;
+
+        $tujuan = match ($roleValue) {
+            'ADMIN_BG', 'ADMIN_SYSTEM' => 'admin.dashboard',
             'PENYELENGGARA' => 'organizer.dashboard',
             default => 'home',
         };
@@ -58,7 +62,10 @@ class AuthController extends Controller
             'password' => 'required|confirmed|min:8',
         ]);
 
-        $role = $request->input('role') === 'PENYELENGGARA' ? 'PENYELENGGARA' : 'USER';
+        $role = $request->input('role') === 'PENYELENGGARA'
+            ? UserRole::Penyelenggara
+            : UserRole::User;
+
         $user = User::create([
             'name' => trim($data['nama_awal'] . ' ' . ($data['nama_akhir'] ?? '')),
             'email' => $data['email'],
@@ -70,7 +77,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $this->syncLegacyUserSession($user);
 
-        return to_route($role === 'PENYELENGGARA' ? 'organizer.dashboard' : 'home')
+        return to_route($role === UserRole::Penyelenggara ? 'organizer.dashboard' : 'home')
             ->with('success', 'Registrasi berhasil! Selamat datang 🎉');
     }
 
@@ -86,6 +93,7 @@ class AuthController extends Controller
     private function syncLegacyUserSession(User $user): void
     {
         $name = preg_split('/\s+/', trim($user->name), 2);
+        $roleValue = $user->role instanceof BackedEnum ? $user->role->value : (string) $user->role;
 
         session(['user' => [
             'id' => $user->id,
@@ -93,7 +101,7 @@ class AuthController extends Controller
             'nama_akhir' => $name[1] ?? '',
             'name' => $user->name,
             'email' => $user->email,
-            'nama_role' => $user->role,
+            'nama_role' => $roleValue,
         ]]);
     }
 }

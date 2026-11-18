@@ -1,0 +1,11 @@
+{
+    "name": "EventVillage",
+    "alias": "eventvillage",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\EventVillage\\Providers\\EventVillageServiceProvider"
+    ],
+    "files": []
+}

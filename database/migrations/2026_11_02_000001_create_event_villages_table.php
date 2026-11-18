@@ -11,9 +11,12 @@ return new class extends Migration
         Schema::create('event_villages', function (Blueprint $table) {
             $table->id();
             $table->string('nama_event');
-            $table->text('deskripsi');
-            $table->date('tanggal');
-            $table->string('poster')->nullable();
+            $table->string('kategori');
+            $table->date('tanggal_event');
+            $table->string('lokasi');
+            $table->string('harga_tiket', 50);
+            $table->string('berkas')->nullable();
+            $table->string('nama_berkas')->nullable();
             $table->timestamps();
         });
     }

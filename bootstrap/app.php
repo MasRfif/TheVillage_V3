@@ -17,13 +17,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [
-            HandleInertiaRequests::class,
-        ]);
+       $middleware->trustProxies(at: '*');
 
-        $middleware->alias([
-            'role' => EnsureUserHasRole::class,
-        ]);
+    $middleware->web(append: [
+        HandleInertiaRequests::class,
+    ]);
+
+    $middleware->alias([
+        'role' => EnsureUserHasRole::class,
+    ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (Response $response, \Throwable $exception, Request $request) {

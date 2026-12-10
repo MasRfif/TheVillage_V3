@@ -3,30 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Http\Requests\Api\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterWebRequest;
 use App\Models\User;
 use BackedEnum;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(): Response
     {
-        return view('pages.auth.login');
+        return Inertia::render('Auth/Login');
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $data = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'password.required' => 'Password wajib diisi.',
-        ]);
+        $data = $request->validated();
 
-        if (!Auth::attempt($data, $request->boolean('remember'))) {
+        if (! Auth::attempt($data, $request->boolean('remember'))) {
             return back()
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => 'Email atau password salah.']);
@@ -39,35 +36,34 @@ class AuthController extends Controller
 
         $roleValue = $user->role instanceof BackedEnum ? $user->role->value : (string) $user->role;
 
-        $tujuan = match ($roleValue) {
+        $destination = match ($roleValue) {
             'ADMIN_BG', 'ADMIN_SYSTEM' => 'admin.dashboard',
-            'PENYELENGGARA' => 'organizer.dashboard',
+            'PENYELENGGARA' => 'home',
             default => 'home',
         };
 
-        return to_route($tujuan)->with('success', 'Berhasil masuk!');
+        return redirect()->intended(route($destination))->with('success', 'Berhasil masuk!');
     }
 
-    public function showRegister(Request $request)
+    public function showRegister(Request $request): Response
     {
-        return view('pages.auth.register', ['role' => $request->query('role', 'USER')]);
+        $role = $request->query('role') === UserRole::Penyelenggara->value
+            ? UserRole::Penyelenggara->value
+            : UserRole::User->value;
+
+        return Inertia::render('Auth/Register', ['role' => $role]);
     }
 
-    public function register(Request $request)
+    public function register(RegisterWebRequest $request)
     {
-        $data = $request->validate([
-            'nama_awal' => 'required|string|max:100',
-            'nama_akhir' => 'nullable|string|max:100',
-            'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|confirmed|min:8',
-        ]);
+        $data = $request->validated();
 
-        $role = $request->input('role') === 'PENYELENGGARA'
+        $role = ($data['role'] ?? UserRole::User->value) === UserRole::Penyelenggara->value
             ? UserRole::Penyelenggara
             : UserRole::User;
 
         $user = User::create([
-            'name' => trim($data['nama_awal'] . ' ' . ($data['nama_akhir'] ?? '')),
+            'name' => trim($data['nama_awal'].' '.($data['nama_akhir'] ?? '')),
             'email' => $data['email'],
             'password' => $data['password'],
             'role' => $role,
@@ -77,8 +73,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $this->syncLegacyUserSession($user);
 
-        return to_route($role === UserRole::Penyelenggara ? 'organizer.dashboard' : 'home')
-            ->with('success', 'Registrasi berhasil! Selamat datang 🎉');
+        return redirect()->intended(route('home'))->with('success', 'Registrasi berhasil. Selamat datang.');
     }
 
     public function logout(Request $request)

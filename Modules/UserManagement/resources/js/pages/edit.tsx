@@ -33,10 +33,8 @@ export default function Edit({ user, roles }: EditProps) {
             <Head title="Edit User" />
             <div className="space-y-4">
                 <div>
-                    <h1 className="font-serif text-2xl font-bold text-[#1E3F2B]">
-                        Edit User
-                    </h1>
-                    <p className="text-sm text-gray-600">
+                    <h1 className="text-2xl font-bold text-text">Edit User</h1>
+                    <p className="text-sm text-muted">
                         Perbarui data akun {user.name}.
                     </p>
                 </div>

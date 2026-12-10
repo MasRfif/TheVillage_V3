@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
+use App\Models\Desa;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -10,21 +12,23 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@village.test'],
-            ['name' => 'Admin BG', 'password' => Hash::make('password'), 'role' => 'ADMIN_BG']
-        );
+        $desaId = Desa::query()->value('id');
 
-        User::updateOrCreate(
-            ['email' => 'organizer@village.test'],
-            ['name' => 'Rafi Organizer', 'password' => Hash::make('password'), 'role' => 'PENYELENGGARA']
-        );
-
-        User::updateOrCreate(
-            ['email' => 'user@village.test'],
-            ['name' => 'Naufal User', 'password' => Hash::make('password'), 'role' => 'USER']
-        );
-
-        User::factory()->count(5)->create(['role' => 'USER']);
+        foreach ([
+            ['name' => 'Naufal User', 'email' => 'user@village.test', 'role' => UserRole::User],
+            ['name' => 'Rafi Organizer', 'email' => 'organizer@village.test', 'role' => UserRole::Penyelenggara],
+            ['name' => 'Admin BG', 'email' => 'admin@village.test', 'role' => UserRole::AdminBg],
+            ['name' => 'Admin System', 'email' => 'system@village.test', 'role' => UserRole::AdminSystem],
+        ] as $account) {
+            User::updateOrCreate(
+                ['email' => $account['email']],
+                [
+                    'name' => $account['name'],
+                    'password' => Hash::make('password'),
+                    'role' => $account['role'],
+                    'id_desa' => $desaId,
+                ],
+            );
+        }
     }
 }

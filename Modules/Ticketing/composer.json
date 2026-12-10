@@ -1,0 +1,9 @@
+{
+    "name": "nwidart/ticketing",
+    "description": "Attendee ticket purchases and account tickets",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Ticketing\\": "app/"
+        }
+    }
+}

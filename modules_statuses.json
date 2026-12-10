@@ -1,4 +1,7 @@
 {
     "UserManagement": true,
-    "EventVillage": true
+    "EventVillage": true,
+    "Ticketing": true,
+    "Organizer": true,
+    "AdminPanel": true
 }

@@ -1,0 +1,11 @@
+{
+    "name": "Ticketing",
+    "alias": "ticketing",
+    "description": "Attendee ticket purchases and account tickets",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Ticketing\\Providers\\TicketingServiceProvider"
+    ],
+    "files": []
+}

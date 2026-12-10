@@ -1,0 +1,9 @@
+{
+    "name": "nwidart/organizer",
+    "description": "Organizer event operations",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Organizer\\": "app/"
+        }
+    }
+}

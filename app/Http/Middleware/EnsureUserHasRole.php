@@ -16,6 +16,12 @@ class EnsureUserHasRole
         $user = $request->user();
 
         if ($user === null || ! $user->hasRole(...$roles)) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Anda tidak memiliki hak akses ke halaman ini.',
+                ], Response::HTTP_FORBIDDEN);
+            }
+
             abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
         }
 

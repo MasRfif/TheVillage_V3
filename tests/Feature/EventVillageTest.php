@@ -40,6 +40,15 @@ class EventVillageTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('EventVillage::index', false));
     }
 
+    public function test_non_admin_cannot_write_event_village_records(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->postJson('/event-villages', $this->dataEvent([
+                'berkas' => UploadedFile::fake()->create('poster.png', 100, 'image/png'),
+            ]))
+            ->assertForbidden();
+    }
+
     public function test_data_endpoint_returns_events_as_json(): void
     {
         EventVillage::factory()->count(3)->create();

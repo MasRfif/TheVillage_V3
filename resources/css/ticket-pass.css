@@ -1,0 +1,537 @@
+/* ── Official Landscape Event Ticket Page (/invoice/{id}) ── */
+.ticket-stage {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 2rem 1.25rem 3rem;
+    background-color: var(--background);
+    color: var(--text);
+}
+
+/* Minimal floating utility strip (NOT a navbar; hidden completely on print) */
+.ticket-toolbar {
+    width: min(64rem, 100%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.ticket-toolbar__back {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--surface);
+    padding: 0 1rem;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.ticket-toolbar__back:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.ticket-toolbar__back:active {
+    transform: scale(0.96);
+}
+
+.ticket-toolbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.ticket-toolbar__theme {
+    position: relative;
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 160ms ease, transform 140ms ease;
+}
+
+.ticket-toolbar__theme:hover {
+    border-color: var(--accent);
+}
+
+.ticket-toolbar__theme:active {
+    transform: scale(0.92);
+}
+
+.ticket-toolbar__print {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--accent);
+    padding: 0 1.2rem;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 140ms ease;
+}
+
+.ticket-toolbar__print:hover {
+    background-color: var(--accent-hover);
+}
+
+.ticket-toolbar__print:active {
+    transform: scale(0.96);
+}
+
+/* ── Ticket Stack ── */
+.ticket-stack {
+    width: min(64rem, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* ── Official Landscape Event Ticket Card ── */
+.official-ticket {
+    position: relative;
+    display: grid;
+    grid-template-columns: 16.5rem minmax(0, 1fr) 1px 14.5rem;
+    min-height: 17.5rem;
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    background-color: var(--surface);
+    color: var(--text);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+    animation: ticket-reveal 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Zone 1: Kotak Banner Foto Event di Paling Kiri */
+.official-ticket__poster {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.9rem;
+    background-color: #191411;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.official-ticket__poster-img {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.official-ticket__poster-scrim {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(25, 20, 17, 0.56) 0%,
+        rgba(25, 20, 17, 0.14) 45%,
+        rgba(25, 20, 17, 0.84) 100%
+    );
+}
+
+.official-ticket__brand-chip {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background-color: rgba(25, 20, 17, 0.62);
+    padding: 0.3rem 0.7rem;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(8px);
+}
+
+.official-ticket__poster-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.official-ticket__category {
+    align-self: flex-start;
+    border-radius: 0.45rem;
+    background-color: var(--accent);
+    padding: 0.22rem 0.55rem;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.official-ticket__admit {
+    color: rgba(240, 232, 224, 0.86);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* Zone 2: Konten Utama Tiket (Tengah) */
+.official-ticket__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.35rem 1.55rem;
+    min-width: 0;
+}
+
+.official-ticket__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+}
+
+.official-ticket__kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.official-ticket__invoice-no {
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.official-ticket__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--elevated);
+    padding: 0.28rem 0.72rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text);
+}
+
+.official-ticket__status--paid {
+    border-color: rgba(16, 185, 129, 0.35);
+    background-color: rgba(16, 185, 129, 0.14);
+    color: #10b981;
+}
+
+.official-ticket__status--pending {
+    border-color: rgba(200, 92, 0, 0.35);
+    background-color: rgba(200, 92, 0, 0.14);
+    color: var(--accent);
+}
+
+.official-ticket__headline {
+    margin: 0.25rem 0 0;
+    font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+    color: var(--text);
+}
+
+.official-ticket__tier {
+    margin: 0.35rem 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.official-ticket__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1.25rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 0;
+}
+
+.official-ticket__field {
+    min-width: 0;
+}
+
+.official-ticket__label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.official-ticket__value {
+    margin: 0.2rem 0 0;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.official-ticket__subvalue {
+    margin: 0.1rem 0 0;
+    font-size: 0.74rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.official-ticket__note {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+}
+
+.official-ticket__paycode {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Garis Perforasi Sobekan Tiket + Notch Setengah Lingkaran */
+.official-ticket__divider {
+    position: relative;
+    width: 1px;
+    background: repeating-linear-gradient(
+        to bottom,
+        var(--border) 0,
+        var(--border) 6px,
+        transparent 6px,
+        transparent 12px
+    );
+}
+
+.official-ticket__divider::before,
+.official-ticket__divider::after {
+    position: absolute;
+    left: 50%;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    transform: translateX(-50%);
+    content: "";
+}
+
+.official-ticket__divider::before {
+    top: -0.8rem;
+}
+
+.official-ticket__divider::after {
+    bottom: -0.8rem;
+}
+
+/* Zone 3: Potongan Stub QR Code di Paling Kanan */
+.official-ticket__stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    padding: 1.25rem 1.1rem;
+    background-color: color-mix(in srgb, var(--elevated) 55%, var(--surface));
+    text-align: center;
+}
+
+.official-ticket__qr-frame {
+    padding: 0.55rem;
+    border-radius: 0.85rem;
+    background-color: #ffffff;
+    border: 1px solid rgba(26, 23, 20, 0.1);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.official-ticket__code {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text);
+}
+
+.official-ticket__copy {
+    display: inline-flex;
+    min-height: 30px;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--surface);
+    padding: 0 0.7rem;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease, transform 130ms ease;
+}
+
+.official-ticket__copy:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.official-ticket__copy:active {
+    transform: scale(0.93);
+}
+
+.official-ticket__seat-meta {
+    margin: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+@keyframes ticket-reveal {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.988);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+/* ── Mobile Layout (layar kecil di browser) ── */
+@media (max-width: 860px) {
+    .official-ticket {
+        grid-template-columns: 1fr;
+    }
+
+    .official-ticket__poster {
+        min-height: 13.5rem;
+    }
+
+    .official-ticket__divider {
+        width: 100%;
+        height: 1px;
+        background: repeating-linear-gradient(
+            to right,
+            var(--border) 0,
+            var(--border) 6px,
+            transparent 6px,
+            transparent 12px
+        );
+    }
+
+    .official-ticket__divider::before,
+    .official-ticket__divider::after {
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%);
+    }
+
+    .official-ticket__divider::before {
+        left: -0.8rem;
+    }
+
+    .official-ticket__divider::after {
+        left: auto;
+        right: -0.8rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .official-ticket__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── Dedicated Landscape Print / Save PDF Styling ── */
+@page {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
+@media print {
+    html,
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: var(--background) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .ticket-toolbar,
+    .official-ticket__copy,
+    .village-toast-stack {
+        display: none !important;
+    }
+
+    .ticket-stage {
+        min-height: auto !important;
+        padding: 0 !important;
+        justify-content: flex-start !important;
+    }
+
+    .ticket-stack {
+        width: 100% !important;
+        gap: 10mm !important;
+    }
+
+    .official-ticket {
+        grid-template-columns: 15.5rem minmax(0, 1fr) 1px 13.5rem !important;
+        box-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        animation: none !important;
+    }
+
+    .official-ticket__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}

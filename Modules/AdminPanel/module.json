@@ -1,0 +1,11 @@
+{
+    "name": "AdminPanel",
+    "alias": "adminpanel",
+    "description": "Administrative dashboards and operations",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AdminPanel\\Providers\\AdminPanelServiceProvider"
+    ],
+    "files": []
+}

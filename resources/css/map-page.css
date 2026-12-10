@@ -1,0 +1,516 @@
+/* ── Full-Screen Map Page (/map) ── */
+.map-stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background-color: var(--background);
+}
+
+.map-stage__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background-color: var(--elevated);
+}
+
+/* Vignette tipis di atas agar bubble navbar tetap terbaca kontras di atas tile peta */
+.map-stage__top-vignette {
+    pointer-events: none;
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 10;
+    height: 6.5rem;
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--background) 55%, transparent) 0%,
+        transparent 100%
+    );
+}
+
+/* ── Floating Glass Sidebar (Desktop: kiri, Mobile: floating bottom panel) ── */
+.map-sidebar {
+    position: absolute;
+    z-index: 20;
+    top: 5.75rem;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    width: min(24.5rem, calc(100vw - 2.5rem));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 1.35rem;
+    background-color: color-mix(in srgb, var(--surface) 84%, transparent);
+    color: var(--text);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition:
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 220ms ease;
+}
+
+.map-sidebar--collapsed {
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(calc(-100% - 2rem));
+}
+
+.map-sidebar__header {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.05rem 0.9rem;
+}
+
+.map-sidebar__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.map-sidebar__title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.map-sidebar__title-group h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.map-sidebar__count {
+    flex-shrink: 0;
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+    padding: 0.15rem 0.55rem;
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.map-sidebar__icon-btn {
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background-color: color-mix(in srgb, var(--elevated) 75%, transparent);
+    color: var(--text);
+    cursor: pointer;
+    transition:
+        border-color 160ms ease,
+        color 160ms ease,
+        transform 140ms ease;
+}
+
+.map-sidebar__icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.map-sidebar__icon-btn:active {
+    transform: scale(0.92);
+}
+
+.map-sidebar__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.map-sidebar__search-icon {
+    pointer-events: none;
+    position: absolute;
+    left: 0.8rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    color: var(--muted);
+}
+
+.map-sidebar__search input {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 0.8rem;
+    background-color: color-mix(in srgb, var(--background) 82%, transparent);
+    padding: 0.45rem 2.15rem 0.45rem 2.25rem;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.84rem;
+    outline: none;
+    transition: border-color 160ms ease;
+}
+
+.map-sidebar__search input::placeholder {
+    color: var(--muted);
+}
+
+.map-sidebar__search input:focus {
+    border-color: var(--accent);
+}
+
+.map-sidebar__search-clear {
+    position: absolute;
+    right: 0.45rem;
+    display: inline-grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.map-sidebar__search-clear:hover {
+    color: var(--text);
+}
+
+/* ── Scrollable Viewport dengan Efek Pudar Atas & Bawah ── */
+.map-sidebar__viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.25) 5%,
+        #000000 16%,
+        #000000 84%,
+        rgba(0, 0, 0, 0.25) 95%,
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.25) 5%,
+        #000000 16%,
+        #000000 84%,
+        rgba(0, 0, 0, 0.25) 95%,
+        transparent 100%
+    );
+}
+
+.map-sidebar__list {
+    margin: 0;
+    padding: 2.15rem 0.85rem 2.75rem;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* ── Kartu Lokasi dengan Transisi Skala & Opasitas Halus saat Scroll ── */
+.map-loc-card {
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--background) 84%, transparent);
+    padding: 0.9rem 0.95rem;
+    color: var(--text);
+    transform-origin: center center;
+    will-change: transform, opacity;
+    transition:
+        border-color 180ms ease,
+        background-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.map-loc-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.map-loc-card--active {
+    border-color: var(--accent);
+    background-color: var(--surface);
+    box-shadow: 0 8px 24px rgba(200, 92, 0, 0.16);
+}
+
+.map-loc-card__trigger {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.map-loc-card__pin {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.65rem;
+    background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.map-loc-card--active .map-loc-card__pin {
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+.map-loc-card__body {
+    min-width: 0;
+    flex: 1;
+}
+
+.map-loc-card__name {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.map-loc-card__address {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--muted);
+}
+
+.map-loc-card__coords {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+}
+
+.map-loc-card__events {
+    margin-top: 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.6rem;
+}
+
+.map-loc-card__event-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 0.55rem;
+    padding: 0.3rem 0.45rem;
+    margin-inline: -0.45rem;
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+}
+
+.map-loc-card__event-link:hover {
+    background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+}
+
+.map-loc-card__event-date {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+/* ── Tombol Reopen Floating Sidebar saat Ditutup ── */
+.map-reopen-pill {
+    position: absolute;
+    z-index: 20;
+    top: 5.75rem;
+    left: 1.25rem;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+    padding: 0.55rem 1rem;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    transition:
+        border-color 160ms ease,
+        transform 150ms ease;
+}
+
+.map-reopen-pill:hover {
+    border-color: var(--accent);
+}
+
+.map-reopen-pill:active {
+    transform: scale(0.96);
+}
+
+/* ── Floating Info Pill Lokasi Aktif (Kanan Bawah Desktop) ── */
+.map-active-bar {
+    position: absolute;
+    z-index: 20;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    display: flex;
+    max-width: min(26rem, calc(100vw - 28rem));
+    align-items: center;
+    gap: 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--surface) 86%, transparent);
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+}
+
+.map-active-bar__meta {
+    min-width: 0;
+    flex: 1;
+}
+
+.map-active-bar__meta strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.88rem;
+}
+
+.map-active-bar__meta span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.74rem;
+    color: var(--muted);
+}
+
+.map-active-bar__cta {
+    display: inline-flex;
+    min-height: 38px;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.7rem;
+    background-color: var(--accent);
+    padding: 0.45rem 0.85rem;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 160ms ease, transform 140ms ease;
+}
+
+.map-active-bar__cta:hover {
+    background-color: var(--accent-hover);
+}
+
+.map-active-bar__cta:active {
+    transform: scale(0.96);
+}
+
+/* ── Empty State ── */
+.map-empty-overlay {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    pointer-events: none;
+}
+
+.map-empty-card {
+    pointer-events: auto;
+    max-width: 24rem;
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    background-color: color-mix(in srgb, var(--surface) 90%, transparent);
+    padding: 1.75rem;
+    text-align: center;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+}
+
+/* ── Responsive Mobile (Floating Bottom Sheet) ── */
+@media (max-width: 820px) {
+    .map-sidebar {
+        top: auto;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        width: auto;
+        height: min(48svh, 26rem);
+    }
+
+    .map-sidebar--collapsed {
+        transform: translateY(calc(100% + 1.5rem));
+    }
+
+    .map-reopen-pill {
+        top: auto;
+        left: 0.75rem;
+        bottom: 0.9rem;
+    }
+
+    .map-active-bar {
+        display: none;
+    }
+
+    .map-sidebar__gmaps-mobile {
+        display: inline-flex;
+    }
+}
+
+@media (min-width: 821px) {
+    .map-sidebar__gmaps-mobile {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .map-sidebar__viewport {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+}

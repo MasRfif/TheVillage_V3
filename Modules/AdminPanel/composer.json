@@ -1,0 +1,9 @@
+{
+    "name": "nwidart/adminpanel",
+    "description": "Administrative dashboards and operations",
+    "autoload": {
+        "psr-4": {
+            "Modules\\AdminPanel\\": "app/"
+        }
+    }
+}

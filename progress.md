@@ -1,0 +1,199 @@
+# Progress
+
+## Phase 4 — 2026-12-10
+
+- Completed read-only exploration of HMVC routes/pages, ticketing web/API flows, and Admin/Organizer endpoint behavior. No Phase 4 application code has been written.
+- User selected persistent attendee ticketing and existing dashboards, with no ticket-type authoring or EventVillage data migration; selected session-authenticated, server-loaded Inertia pages.
+- Wrote the Phase 4 design, received a read-only builder check, incorporated module boundaries/Admin access details, and received user approval.
+- Planning recovery confirmed no `.planning` directory and the installed resolver script is absent; the existing project-root planning files remain selected. `git diff --stat` shows existing Phase 3 worktree changes; preserve them.
+- Added Phase 4 Feature Tests first for persisted buyer profile/checkout/invoice ownership, Admin/Organizer dashboard access, and admin-only EventVillage writes; running them red before implementation.
+- RED verified across 15 focused tests: 8 fail on the intended gaps (session-only/legacy user flow, missing Inertia Admin/Organizer pages and role denials, and unrestricted EventVillage writes); 7 existing regressions pass.
+- Began the Ticketing module from the red tests: added its module/provider/route skeleton, a shared locked-stock checkout action, web validation/controller, and enabled the module. API and web routes/components remain to be integrated and verified.
+- Routed the existing API checkout through the shared action and removed duplicate legacy user/dashboard routes from `routes/web.php`; module class autoloading must be refreshed before the focused green run.
+- `composer dump-autoload` registered module classes successfully. Running the Ticketing web tests alongside the existing API checkout suite to validate shared behavior.
+- The first shared-checkout run exposed a removed `TiketUser` import still used by the API ticket-list action and a profile test fixture that included a seeded ticket; correcting both before continuing.
+- After restoring the API import and isolating the profile user, the Ticketing web tests and existing API checkout tests pass: 7 tests, 40 assertions.
+- Restricted EventVillage writes to admins at both route and Form Request layers, added an empty-rules delete Form Request, switched writes to validated payloads, and moved old-file deletion after successful replacement storage.
+- EventVillage feature suite now passes: 8 tests, 34 assertions, including the new non-admin write denial and existing upload replacement/deletion coverage.
+- Corrected EventVillage React endpoints/breadcrumbs to the registered plural path and aligned UserManagement's role type/badge checks with `UserRole` enum values.
+- Confirmed public pages already toggle the approved `the-village-theme` preference and CSS variables are globally available; dashboard shell can reuse both without introducing a second preference key.
+- Reworked the shared Village layout around responsive theme-token surfaces, persisted theme toggle, mobile drawer, role-aware compact navigation, and proper enum-backed shared props.
+- Added route-red expectations for the role-based `/dashboard` redirect and organizer event ownership denial; corrected the user dashboard link to avoid duplicate profile navigation.
+- Dashboard/ownership RED now confirms all five new tests fail as expected because `/admin`, `/organizer`, and `/dashboard` module routes do not yet exist.
+- Added Ticketing Inertia pages for account tickets/transactions, single-type checkout, and persisted invoices; invoice data is ownership-checked and includes the authenticated transaction owner.
+- Added AdminPanel React pages for real dashboard metrics, event approval/rejection with required reason input, transactions, CCTV, geo statistics, and FAQ responses.
+- Added Organizer React pages for dashboard, event creation/edit/listing, read-only ticket types, payments, reports, and team membership/actions.
+- TypeScript check passes for the new Ticketing, AdminPanel, Organizer, and shared layout pages.
+- Found EventVillage still renders write controls for non-admin readers despite server-side 403 protections; hide those controls for non-admin roles to align the UI with the approved access policy.
+- Confirmed EventVillage modal and delete confirmation are separate page-level controls; all write affordances and dialogs can be conditionally rendered from the corrected shared `isAdmin` prop.
+- EventVillage now hides create/edit/delete actions and dialogs for non-admin readers while retaining its authenticated read-only list.
+- Added an AdminPanel regression test for the fixed pending-event route filter; verifying it before adjusting the controller.
+- RED reproduced the pending-events bug: route default `status_event` was not read from the URL query, so the Inertia page received `null` instead of `PENDING`.
+- The controller now reads the route default as well as an explicit query filter; the focused regression test should return PENDING-only data.
+- Plan recovery confirmed no `PLAN_ID`, `PWF_PLAN_ROOT`, or `.planning/` directory; continued from the legacy root planning files because the installed resolver remains absent.
+- GREEN verified: `php artisan test tests/Feature/DashboardWebTest.php --filter=pending_event_page` passed (1 test, 12 assertions).
+- Reviewed AdminPanel and Organizer web route/controller boundaries: Admin uses existing API verification/FAQ FormRequests; organizer writes reuse API event/team FormRequests and membership ownership checks. Existing DashboardWebTest only covered dashboard gates, unowned event deletion, and pending-event filtering.
+- Added web integration coverage for Admin event rejection/verification records and FAQ answers, plus Organizer event creation and active-owner team-member creation.
+- Admin/Organizer dashboard feature tests passed (10 tests, 50 assertions); `npx tsc --noEmit` passed after the EventVillage UI change.
+- Updated the Phase 4 plan to mark completed test/implementation/access-control work and set the next step to full verification; desktop/mobile checks and production build remain pending.
+- Full Laravel suite passed (64 tests, 484 assertions), Pint passed, and `npm run build` completed. Vite emitted existing config-loader and optional `fontaine` notices; neither stopped the build.
+- Browser UI validation remains: inspect authenticated dashboard at desktop/mobile sizes in both theme modes, if the local app is available.
+- Started a temporary local Laravel server after confirming port 8000 was initially closed; the Inertia login page loaded successfully in the integrated browser.
+- Loaded seeded Admin credentials into the browser; the login submit remains disabled after the first navigation wait, so inspect the validation response before deciding whether interactive checks can proceed.
+- Follow-up page read confirms login succeeded and Admin dashboard rendered with seeded metrics and role-specific navigation; the initial wait captured the in-flight form state.
+- Desktop dark-theme dashboard displays the Admin sidebar, real metrics, and operational links. The first theme-toggle tool call omitted its required locator, and a second reused a stale accessibility ref after the snapshot refreshed; retry with a current role locator.
+- Retried via the accessible role locator; dark-to-light theme switch works and the desktop light screenshot retains readable dashboard metrics and navigation.
+- At 390×844, the dashboard switches to the compact header/navigation affordance, metrics and operational links wrap vertically, and the light-theme screenshot shows no horizontal overflow.
+- The mobile dark-theme toggle also switches the root theme to `.dark`; the dashboard remains readable at 390×844.
+- Mobile navigation opens and exposes dashboard links at the compact viewport; continue with the pending role-specific EventVillage UI spot-check.
+- Admin EventVillage page loads at `/event-villages` and exposes create actions as expected; its list reports zero legacy EventVillage records in this database.
+- The browser logout interaction returned a deferred execution handle that could not be resumed; inspect the current page/session state and use a direct route or fresh interaction if still authenticated.
+- Current page snapshot confirms the browser remains authenticated as Admin; the failed interaction did not change the app state.
+- The mobile logout click timed out because the sidebar submit control was outside the viewport. Retried at desktop width; navigation stayed on EventVillage, so check the current authentication state next.
+- A fresh page read shows logout succeeded and redirected to `/`; the browser reported one 403 resource during the transition, while the public Inertia landing rendered normally.
+- Navigated back to login and submitted the seeded USER credentials; the immediate snapshot still shows the form submitting, so inspect its settled route before checking controls.
+- USER sign-in settled on the public landing page. A second 403 resource appeared during the redirect; verify session via `/profile` before the EventVillage UI check.
+- `/profile` confirms the browser session is USER and renders persisted ticket/profile data; role-aware navigation includes EventVillage as a read destination.
+- USER EventVillage page is read-only: the create button, row actions, and action column are absent; public ticket/profile navigation continues to work.
+- Fresh final verification passed: 64 Laravel tests/484 assertions, Pint, TypeScript, and the production build. `git diff --check` flagged one extra blank line at EOF in `routes/web.php`; remove it and rerun the whitespace check.
+- Removed the extra EOF blank line from `routes/web.php`; rerun `git diff --check` and stop the temporary browser server before closing.
+- Final `git diff --check` passed after the cleanup; temporary Laravel server was stopped. Phase 4 verification is complete, with Phase 5 still pending explicit user confirmation.
+- Began the new visual/data revision discovery. The current CSS already defines light/dark theme tokens, but EventVillage still hard-codes white/cream surfaces and green focus/button colors; the demo seeder currently creates only one representative record for most domain sections.
+- Broader scan found the same old green/cream palette in UserManagement pages/forms and shared confirmation/alert components; Organizer dashboard itself uses shared theme tokens, so the offending styling is concentrated in legacy module surfaces.
+- User confirmed the revision should cover all major areas: dashboards, home, FAQ, profile, and event catalog; selected the comprehensive audit approach. Added visual-token cleanup and expanded seeding as an approved-design-gated Phase 4 addendum.
+- Further recon: an empty EventVillage module seeder already exists and has a factory; the main DatabaseSeeder simply does not call it. We can seed the legacy catalog through its module rather than inventing schema.
+- The brainstorming builder-check companion prompt is absent from the installed skill directory; after drafting, use a bounded independent design review with the custom explore agent instead.
+- Drafted the approval-ready design at `docs/superpowers/specs/2026-12-10-dashboard-theme-demo-data-design.md`; no implementation files have been changed for this revision.
+- User supplied the detailed mandatory scope for Splash, Home, shared Footer, interactive map, FAQ, role cards, and minimum 8 published events with distinct local posters; treating that explicit specification as design approval. Builder review found `/home` route split, legacy Blade palette, and local-poster availability need direct inspection.
+- Updated the design doc to incorporate the user's exact mandatory route/page/section and seed requirements, plus review findings on the current route split, legacy CSS, EventVillage idempotence, and local posters.
+- The user's detailed request specifies the implementation and seed minimums; proceeding test-first under the accepted comprehensive audit approach. The planning helper is unavailable, so the existing root plan remains the active ledger.
+- Added the visual direction and page wireframes to the approved revision design: the splash centers welcome copy over the village photo; Home preserves the transparent full-bleed hero and then uses category browsing, upcoming events, schedule, feedback, CTA, and footer.
+- Added failing-contract coverage for the new Splash/Home route split, Home database props, and `/events?category=...`; next run these focused tests to confirm the expected red state before production changes.
+- RED: Splash correctly failed (`Public/Index` returned) and `/home` correctly failed (302). The category test passed against the one-record seed, so strengthen its fixture with a second published event before relying on it.
+- Strengthened category-filter fixture by adding a second published event in another category and demoting other seeded events; rerun to confirm a genuine RED before controller implementation.
+- Category filter now has a valid RED: the controller returned two published events instead of one when `?category=` was ignored.
+- Added seed regression coverage for at least eight future published events with distinct local posters, category/location diversity, free/paid event types, answered FAQs, ratings, feedback, EventVillage rows, and idempotent reruns.
+- RED verified across the new contract suite: current seed has only one published event; `/` still renders `Public/Index`; `/home` redirects; and the `category` query returns both categories.
+- Route/controller inspection confirms `/` currently renders the full data-driven discovery page (`Public/Index`) while `/home` redirects back to `/`; reversing that split requires a distinct splash component and redirect/auth-link consistency.
+- Read `.github/copilot-instructions.md` and `PublicLayout`: retain all current UI guardrails; the shared layout currently provides the navbar/theme toggle but no Footer.
+- `Public/Index` currently renders only hero, events, and schedule; controller already returns categories but not feedback/ratings. Existing public Feature Tests assert the old `/` discovery and `/home -> /` behavior, so they must be rewritten test-first for the required route split.
+- Map currently provides a location list with external OSM links but no embedded, selected-location map; FAQ already has an answered-question accordion and authenticated submit form, so preserve that flow and add the shared footer.
+- Role page currently has two text-only choices without icons; app-level Inertia progress indicator still uses the old green `#2E5A44`, another palette override to align.
+- Focused baseline: `php artisan test tests/Feature/DemoDataSeederTest.php tests/Feature/PublicInertiaTest.php` ran 15 tests; 11 passed and the four new requirements failed at the expected missing behavior.
+- Plan recovery confirmed the project-root plan is active; the installed planning skill has no resolver script, which is already recorded in the plan. `git diff --stat` also confirmed substantial earlier-phase work in the worktree; preserve it.
+- Read the public controller, routes, shared layout, current discovery page, and current feature tests. The category test fixture needs a distinct nonmatching category, and several old exact-one-record assertions must be relaxed before introducing a richer seed.
+- Corrected the category test to use distinct matching/nonmatching categories and preserved exact event-search assertions with a unique event title. Re-ran the focused baseline: the same four expected contract failures remain.
+- Expanded the seed contract to verify all ten required category names and updated auth redirect tests to require `/home` after the route split. The focused run now has six expected failures: seed minimum, root component, `/home`, category filtering, and both organizer redirects.
+- Implemented the controller route split, database-backed Home props, `category` filtering with `tag` compatibility, stable FAQ ordering, and `/home` post-auth redirects. Public feature tests now pass 11/13; the only failures are the intentionally not-yet-created SplashPage and HomePage components.
+- CSS layout inspection confirms the main page containers and responsive event-grid behavior can be reused; add only the missing visual sections and keep global reduced-motion support.
+- Inspected main/module seeders and core Event/Feedback relations. The main seeder has one event and one FAQ/review, while the EventVillage seeder is empty; existing relations are sufficient for the required public data.
+- Confirmed ticket prices and event free/paid status are available through existing models, and map coordinates/events are persisted through `LokasiPin`; no schema changes are needed for these public sections.
+- Reviewed `User`, `EventImage`, and `EventVillage` models; attendee names must use the current `name` column, and EventVillage rows have no core-event relation.
+- Located the actual `event_villages` migration and confirmed there are no existing posters beyond the village hero and placeholder; all required poster files must be added locally.
+- Read current Map, FAQ, Role, and event-card components plus the EventVillage schema. The map needs an in-page selected-pin embed; FAQ form is already implemented, and the card/role UI need the missing requested metadata and icons.
+- CSS inspection found reusable hero/event/schedule/FAQ/map/role styles but missing category, testimonial, organizer-banner, footer, and interactive-map layouts. The Inertia shell loads both legacy and modern stylesheets, and several modules still contain old green/cream utilities.
+- Confirmed `resources/css/app.css` is imported by the React entry and the legacy `public/css/app.css` is linked only in Inertia and the old Blade layout. The legacy link can be removed from Inertia without altering the unused Blade layout.
+- Read shared theme tokens and user-management/dialog/alert components; the requested dark/light palette already exists, so the repair is to replace conflicting hard-coded green/cream styles, not redefine the theme.
+- Targeted color scan confirms the two dashboard surfaces named in the earlier feedback still hard-code green/cream palettes; update these module pages and their shared user/dialog feedback surfaces to the existing semantic tokens.
+- Read the full EventVillage modal/table styling and all UserManagement form surfaces. Both need palette-only utility changes; preserve red validation/destructive feedback and existing interaction/authorization behavior.
+- Confirmed the event, activity, ticketing, and community table schemas; required data can be seeded without changing schema. Per-user/event rating uniqueness means review fixtures should pair one rating and feedback per distinct event.
+- Auth controller confirms organizers are explicitly redirected to the splash route today; discovery should become the consistent post-auth destination `/home`. The event catalog select currently submits `tag`, which must use `category` per the new route contract.
+- Core schema supports category/location/event/image joins and event visibility/status needed by the requested Home query. Only `desa_splash.jpg` and `placeholder.svg` are currently under `public/assets`; distinct poster asset strategy must be addressed locally without external downloads.
+- Full public-asset scan confirms there are no existing distinct event posters; the shared stylesheet already has responsive discovery/category/event/schedule/FAQ/map/role primitives that can be extended rather than replaced.
+- Public event cards currently show only title/location and fall back to the splash image; catalog filters use `tag`, so the requested category strip needs category-aware links while preserving existing filter compatibility and adopting the specified `/assets/image.png` fallback.
+- Auth currently redirects organizers to `splash` and regular users to `home`; after the route split, organizer login/registration should point to the existing organizer dashboard, while regular accounts land on `/home`.
+- `inertia.blade.php` loads both `public/css/app.css` and Tailwind `resources/css/app.css`, so the builder review's second palette source is active on every Inertia page, not merely stale Blade layouts.
+- The legacy `public/css/app.css` defines a second dark palette plus green success tokens and is linked only by the Inertia shell and unused legacy Blade layout; the Inertia shell can use its compiled React/Tailwind stylesheet alone while leaving the old Blade layout untouched.
+- Added AdminPanel and Organizer HMVC module manifests/providers and enabled both modules; next implement role-gated controller routes and page props.
+- Added AdminPanel dashboard/event-review/transaction/CCTV/geo/FAQ controllers and admin-only routes, plus a `/dashboard` role redirect; React pages and organizer routes remain.
+- Added Organizer dashboard, event CRUD, ticket/payment/report lists, and team routes. Mutations validate through Form Requests, scope organizers to active ownership, preserve Admin global access, and delete replaced public images after storage succeeds.
+- Re-registered all three HMVC modules with Composer; focused dashboard, ticketing, EventVillage, and API checkout tests pass: 20 tests, 105 assertions.
+
+- Inspected existing schema, models, seeders, role middleware, Laravel bootstrap, Composer dependencies, and test configuration.
+- Wrote and received approval for `docs/superpowers/specs/2026-12-10-phase-1-foundation-design.md`.
+- User explicitly authorized local MySQL `migrate:fresh --seed`, stated its data is dummy, asked to preserve `event_villages`, and approved replacing legacy migrations/seeds.
+- Added `FoundationSchemaTest` for target schema/table shape, seeder output, the domain Eloquent relationship graph, and JSON role denials on `/api/*`.
+- RED confirmed: focused tests fail because `desa`/domain tables are absent, `system@village.test` is not seeded, `/api/*` role denial is HTML, and the domain models do not exist.
+- Installed `laravel/sanctum` v4.5.0 with Composer. Composer reported 33 existing advisory findings across 7 packages; no audit/remediation was in scope.
+- Ran `php artisan install:api --without-migration-prompt --no-interaction`; it correctly scaffolded API routes and published Sanctum migration, but its internal Composer command unexpectedly upgraded 43 unrelated dependencies while keeping Laravel 13. This is recorded for immediate lockfile correction.
+- First lockfile correction restored baseline lock state then used `composer update laravel/sanctum --with-dependencies`; it still changed nine transitive package versions. A second package-only update left all other locked dependency versions at baseline and installed Sanctum.
+- Added the initial domain migrations and Eloquent relationship graph; removed the four legacy table migrations, while leaving `event_villages` untouched.
+- Replaced the legacy seed sequence with Indonesian-locale demo data for all domain areas and the four requested accounts.
+- Updated role middleware to return JSON 403 for API paths/JSON requests, configured CORS from `FRONTEND_URL`, and set the Faker locale to `id_ID`.
+- Focused test run passed schema, relationship, and API-role checks; the seeder exposed Eloquent's incorrect pluralization of `Statistik`. Added an explicit `statistik` table name; rerunning the test.
+- Focused Phase 1 tests are green: 4 tests, 121 assertions.
+- Full PHPUnit suite is green: 19 tests, 181 assertions.
+- Confirmed `APP_ENV=local`, `DB_CONNECTION=mysql`, host `127.0.0.1`, and database `db_thevillage`; ran the explicitly authorized `php artisan migrate:fresh --seed` successfully. All migrations, including retained `event_villages` and Sanctum tokens, and both demo seeders completed.
+- `route:list --path=api` shows the Sanctum-protected `/api/user` scaffold route; `vendor/bin/pint --test` passed. Read-only MySQL inspection hit Tinker shell-escaping errors and `db:show --counts` expects a missing MariaDB `performance_schema.session_status`; the destructive reset/seed itself succeeded.
+- A simplified read-only Tinker query verified all four account emails/roles and exactly one seeded event and ticket in MySQL.
+- Final validation passed: full suite 21 tests/187 assertions, Pint check, `git diff --check`, API route listing, and MySQL `migrate:status`.
+- Phase 1 is complete.
+- User confirmed to continue with Phase 2. Recon shows the API currently contains only the Sanctum `/user` scaffold, and no Form Requests exist; no Phase 2 code has been written.
+- User selected one central `routes/api.php` with domain-grouped API controllers/Form Requests, and one ticket type per checkout request (`ticket_id`, `jumlah`, `payment_method_id`).
+- Wrote the Phase 2 API design document and received user approval.
+- Added Phase 2 API Feature Tests for auth/token lifecycle, public endpoints/FAQ submission, user ownership/checkout/stock conflicts, Admin CRUD/verification, Organizer access/event files/team management.
+- RED confirmed: all 16 API tests fail on the missing endpoints (404), as expected before implementation.
+- Added API Form Requests, domain controllers, pagination response helper, and all specified route groups.
+- Fixed the duplicate-registration fixture to seed its existing email and reset cached Sanctum guards between simulated requests that switch bearer-token identities.
+- Focused API suite passes: 16 tests, 91 assertions.
+- Full Laravel suite passes: 37 tests, 278 assertions.
+- `vendor/bin/pint --test`, `php artisan route:list --path=api` (44 routes), and `git diff --check` pass.
+- Phase 2 is complete. Stop and get user confirmation before beginning Phase 3.
+- User approved starting Phase 3 and selected the current public/auth page scope, session-based Inertia approach, and event-led landing direction.
+- User specified a full-bleed 85vh photo hero behind a transparent navbar that becomes theme-solid on scroll, plus a responsive four-column event image grid and real upcoming schedule.
+- Confirmed `public/assets/desa_splash.jpg` exists; `.github/copilot-instructions.md` provides the required theme, accessibility, motion, and anti-slop rules.
+- User chose `/` as the event-discovery landing with `/home` redirecting to it, approved persisted FAQ submissions in the `faq` table for Admin review, and approved temporarily sending organizers to discovery until dashboards are implemented.
+- Added a focused FAQ Inertia-page test and confirmed it fails against the legacy Blade response; converted the controller's FAQ read path and added its React page/styles.
+- The focused FAQ read test now passes (1 test, 14 assertions). Confirmed the map controller still uses legacy Blade and the `LokasiPin` model maps persisted location records for conversion.
+- Reviewed legacy FAQ submission and auth controllers: FAQ writes currently are not persisted, while Auth already uses Laravel sessions and needs Inertia pages plus safe discovery redirects for missing dashboards.
+- Verified the organizer dashboard route is not active; keep the approved discovery redirect until its later implementation phase.
+- Added FAQ-write and map regression tests; confirmed the old FAQ path redirects authenticated users to login, and the old map path fails because it queries removed table `acara`.
+- Found reusable FAQ FormRequest validation and API persistence logic; the web handler can share these rules while adding auth middleware and an Inertia redirect.
+- Converted FAQ submission to the authenticated, persisted `faq` workflow and converted the map page to use saved `LokasiPin` coordinates with OpenStreetMap links; both focused write/map tests pass (2 tests, 19 assertions).
+- Started the remaining role/auth conversion; existing API login rules are compatible, while the web first/last-name registration needs web-specific validation to preserve its current behavior.
+- Added a focused role/login/register Inertia test and confirmed the legacy Blade role page fails the expected response contract.
+- Confirmed shared Inertia props provide auth and flash state; reviewed the existing first/last-name auth form and will preserve its fields while moving it to React.
+- Re-read the approved Phase 3 spec: the map must pair actual location pins with published public events, and focused auth session/validation tests remain part of the required coverage.
+- Added map/auth regression assertions; all six targeted tests are red for the expected gaps (missing map event props, Blade responses, organizer dashboard route, and role validation). The regular-user redirect test should preserve the existing `/home` compatibility route.
+- Confirmed organizer profiles have no organization-name field; the React registration form will keep the supported first/last-name, email, password, and role fields without implying that an unpersisted organization value is saved.
+- Completed the role/login/register Inertia pages, web registration FormRequest, organizer discovery redirects, and map event/location pairing. The full focused feature file passes: 12 tests, 123 assertions.
+- Vite production build passes with existing Vite config/fontaine warnings. Targeted Pint passes. After adding Vite client declarations and explicit Inertia page-module typing, `npx tsc --noEmit` passes.
+- Full suite run reports 47/49 passing. `ExampleTest` now needs event seeding because `/` is database-backed; `UserManagementTest::test_registered_user_always_gets_non_admin_role` also fails and is under investigation.
+- Investigated both suite failures: preserve the prior safe role fallback to `USER` for non-organizer values, and modernize the stale root test to seed data and assert the Inertia component.
+- Fixed the directly related test/behavior gaps; the root smoke test, role-fallback test, and registration validation test pass together (3 tests, 14 assertions). Full suite rerun remains.
+- Current verification passes: Laravel suite 49/49 (407 assertions), Vite production build, TypeScript `npx tsc --noEmit`, targeted Pint, and `git diff --check`. Only known Vite `__dirname` and optional-fontaine warnings remain; desktop/mobile visual inspection is next.
+- Temporary server responds 200; browser snapshot confirms the landing renders its seeded event and schedule. The first 857px screenshot shows the responsive menu state and readable hero/search; continuing with desktop/mobile and auth/map checks.
+- Desktop screenshot at 1366px shows the full navigation, legible two-line hero, and intact search; browser reported one 403 resource whose URL is not yet identified.
+- Mobile screenshot at 390px confirms the compact navigation and responsive hero; the long search placeholder is visibly clipped beside its button, so shorten that copy before final inspection.
+- Login route renders the expected labeled session-auth form and registration link. Browser page reuse declined once because the host was already open; opening a dedicated tab resolved it.
+- Registration page snapshot reflects the selected organizer role and presents the supported name/email/password fields with clear labels and confirmation.
+- Role selection screenshot shows the two registration paths with clear headings and descriptions, without wrapping them in repeated decorative cards.
+- FAQ page snapshot/screenshot shows the persisted answered question, in-place disclosure, and guest sign-in prompt; answer content is accessible through the native disclosure control.
+- Map browser view displays the seeded venue address, real latitude/longitude, linked published event, and an external OpenStreetMap location link.
+- Traced the landing's browser 403 to the absent demo image at `/storage/events/demo-event.jpg`; the card's existing `onError` fallback loads `/assets/desa_splash.jpg` successfully.
+- Shortened the landing search placeholder to match the visible label so it fits the mobile input without clipping.
+- Rebuilt and re-typechecked after that UI adjustment; both commands pass. Existing Vite `__dirname` and optional `fontaine` warnings remain unchanged.
+- Reloaded at 390px and confirmed the shorter search placeholder displays fully; the event-card fallback request still logs a 403 but resolves to the local splash image.
+- First Playwright click attempt on the theme toggle timed out with an unavailable deferred result; a fresh page read confirms light mode is unchanged, so switching to the direct browser click tool.
+- Direct browser click successfully switched the toggle state to “Ganti ke mode terang,” confirming dark mode activation and saved-theme interaction.
+- Dark theme remains active after a full page reload (`aria-pressed` stays true), confirming the localStorage pre-paint preference persists.
+- Mobile menu click timed out while waiting for the button to stabilize; attempting one alternate direct page interaction for the navigation state check.
+- Forced Playwright click also left `aria-expanded=false`; the accessible page snapshot confirms the menu remains closed, so one DOM-triggered click will distinguish a browser stability issue from an application handler issue.
+- DOM-triggered mobile-menu interaction succeeded: `aria-expanded` became true and the dark-mode drawer revealed all navigation links. The issue was limited to browser click stability, not the menu handler.
+- After scrolling the desktop landing, the navbar changes to the solid dark surface as designed; the event image fallback and upcoming schedule are visible below the hero.
+- Unmatched event-search browser state renders `0 acara ditemukan` and a clear no-results message in both snapshot and screenshot.
+- Mobile registration screenshot revealed the heading sits partly beneath the fixed navbar because the shared mobile page top padding is shorter than the nav; correcting the spacing before the final screenshot.
+- Raised mobile top padding on FAQ, map, role, and auth pages to 5rem; the refreshed 390px registration screenshot and measured heading position show the heading fully below the navbar.
+- Visual review now covers the landing in both themes and desktop/mobile widths, navbar scroll transition, mobile menu, empty search state, FAQ, map, role choice, and auth forms. Proceeding to final checks.
+- Final verification passes: Laravel 49/49 tests (407 assertions), `npx tsc --noEmit`, Vite production build, targeted Pint, and `git diff --check`. The temporary Laravel server was stopped. Phase 3 is complete; waiting for explicit approval before Phase 4.
+- User explicitly approved Phase 4. Corrected the stale plan goal/status and am mapping the existing modules/workflows before proposing the Phase 4 design; no Phase 4 implementation has started.
+- Initial module inventory shows `EventVillage` and `UserManagement` exist, while Ticketing, Organizer, and AdminPanel need to be created or otherwise located before defining Phase 4 scope.
+- Wrote the Phase 3 design document, received a builder-check review, incorporated its findings, and received user approval.
+- Planning-with-files resolver/templates are unavailable; selected and retained the project-root plan. Plan Phase 3 work test-first, then implement the theme, Inertia controllers/pages, and focused/full verification. No Phase 3 application code has been changed yet.
+- First Phase 3 RED test added for the `/` database-backed Inertia discovery page; it fails with “Not a valid Inertia response,” confirming the current Blade route does not satisfy the design.
+- Added a RED check for `/home`'s canonical redirect; it failed on the legacy page's missing `acara` table as expected.
+- Implemented the root Inertia response, public-data query, `/home` redirect, shared public navbar/theme controls, approved palette, anti-flash theme bootstrap, and event-led landing sections. The focused landing tests now pass: 2 tests, 14 assertions.
+- Added a RED event-listing search test; it exposed the expected missing legacy `acara` table. Replaced the listing query with Phase 1 event/category/village/location models and added the responsive Inertia listing using the shared image-card component.
+- Focused public landing/listing tests pass: 3 tests, 28 assertions.
+- Added a RED event-detail test; it exposed the same removed legacy table. The detail route now loads only published/public Phase 1 events and real ratings; focused public page tests pass: 4 tests, 40 assertions.
+- Initial Vite build succeeded but warned about the hero's CSS public-asset URL; moved the hero image to a runtime `<img>` so the build can resolve the static public path cleanly on the next run. Existing Vite config/font optimization warnings remain outside scope.

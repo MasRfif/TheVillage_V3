@@ -1,0 +1,11 @@
+{
+    "name": "Organizer",
+    "alias": "organizer",
+    "description": "Organizer event operations",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Organizer\\Providers\\OrganizerServiceProvider"
+    ],
+    "files": []
+}

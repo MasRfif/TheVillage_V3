@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\EventOrganizer;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -20,6 +21,24 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        $staffRoles = [];
+        $pendingInvitationsCount = 0;
+
+        if ($user) {
+            $staffRoles = EventOrganizer::query()
+                ->where('user_id', $user->id)
+                ->where('status_member', 'AKTIF')
+                ->distinct()
+                ->pluck('role_event')
+                ->values()
+                ->all();
+
+            $pendingInvitationsCount = EventOrganizer::query()
+                ->where('user_id', $user->id)
+                ->where('status_member', 'PENDING')
+                ->whereNotNull('invitation_token')
+                ->count();
+        }
 
         return [
             ...parent::share($request),
@@ -30,6 +49,9 @@ class HandleInertiaRequests extends Middleware
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role instanceof \App\Enums\UserRole ? $user->role->value : $user->role,
+                    'avatar_url' => $user->avatar_url,
+                    'staff_roles' => $staffRoles,
+                    'pending_invitations_count' => $pendingInvitationsCount,
                 ] : null,
             ],
             'flash' => [

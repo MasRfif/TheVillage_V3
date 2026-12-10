@@ -17,8 +17,9 @@ COPY . .
 COPY --from=vendor /app/vendor ./vendor
 RUN rm -f public/hot && npm run build
 
-# Stage 3: Runtime Produksi PHP 8.3 + Apache
-FROM php:8.3-apache
+
+# Stage 3: Runtime Produksi PHP 8.4 + Apache
+FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libfreetype6-dev \

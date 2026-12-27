@@ -8,6 +8,40 @@ use App\Http\Controllers\Api\OrganizerController;
 use App\Http\Controllers\Api\PublicController;
 use App\Http\Controllers\Api\UserController;
 
+Route::get('/', function () {
+    return response()->json([
+        'status' => 'ok',
+        'service' => 'The Village REST API',
+        'message' => 'Selamat datang di API publik The Village. Gunakan endpoint di bawah ini untuk pengujian.',
+        'version' => '1.0',
+        'timestamp' => now()->toIso8601String(),
+        'endpoints' => [
+            'public_get' => [
+                'events' => url('/api/events'),
+                'event_detail_example' => url('/api/events/1'),
+                'categories' => url('/api/categories'),
+                'cities' => url('/api/cities'),
+                'locations' => url('/api/locations'),
+                'testimonials' => url('/api/testimonials'),
+                'payment_methods' => url('/api/payment-methods'),
+                'faq' => url('/api/faq'),
+            ],
+            'auth' => [
+                'login' => [
+                    'method' => 'POST',
+                    'url' => url('/api/auth/login'),
+                    'body' => ['email', 'password'],
+                ],
+                'register' => [
+                    'method' => 'POST',
+                    'url' => url('/api/auth/register'),
+                    'body' => ['name', 'email', 'password', 'password_confirmation'],
+                ],
+            ],
+        ],
+    ], 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+});
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');

@@ -12,13 +12,13 @@
 
 <p>
   <a href="https://thevillage-v3.onrender.com">
-    <img src="https://img.shields.io/badge/Website-Buka%20Live-C85C00?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Buka Website Live"/>
+    <img src="https://badgen.net/badge/Website/Buka%20Live/C85C00?scale=1.2" alt="Buka Website Live"/>
   </a>
   <a href="https://thevillage-v3.onrender.com/api">
-    <img src="https://img.shields.io/badge/REST%20API-Cek%20Publik-603D24?style=for-the-badge&logo=postman&logoColor=white" alt="Cek API Publik"/>
+    <img src="https://badgen.net/badge/REST%20API/Cek%20Publik/603D24?scale=1.2" alt="Cek API Publik"/>
   </a>
   <a href="#coba-langsung-akun-demo">
-    <img src="https://img.shields.io/badge/Demo-Akun%20Login-35301D?style=for-the-badge" alt="Akun Demo"/>
+    <img src="https://badgen.net/badge/Demo/Akun%20Login/35301D?scale=1.2" alt="Akun Demo"/>
   </a>
 </p>
 
@@ -27,9 +27,9 @@
   <img src="https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19"/>
   <img src="https://img.shields.io/badge/Inertia.js-v3-9553E9?style=flat-square&logo=inertia&logoColor=white" alt="Inertia.js"/>
   <img src="https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind v4"/>
-  <img src="https://img.shields.io/badge/API-44%20Endpoints-603D24?style=flat-square" alt="44 REST API"/>
-  <img src="https://img.shields.io/badge/Hosting-Render-46E3B7?style=flat-square&logo=render&logoColor=black" alt="Render"/>
-  <img src="https://img.shields.io/badge/Database-TiDB%20Cloud-16A34A?style=flat-square" alt="TiDB Cloud"/>
+  <img src="https://badgen.net/badge/API/44%20Endpoints/603D24" alt="44 REST API"/>
+  <img src="https://badgen.net/badge/Hosting/Render/0F766E" alt="Render"/>
+  <img src="https://badgen.net/badge/Database/TiDB%20Cloud/16A34A" alt="TiDB Cloud"/>
 </p>
 
 </div>

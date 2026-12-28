@@ -1,7 +1,8 @@
 import { Link, router, usePage } from "@inertiajs/react";
 import { LayoutDashboard, LogOut, Menu, Moon, Sun, Trees, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { toggleVillageTheme } from "@/lib/theme-transition";
 import PublicFooter from "@/components/public-footer";
 import { useSharedProps } from "@/hooks/use-shared-props";
 
@@ -46,17 +47,10 @@ export default function PublicLayout({
         return () => window.removeEventListener("scroll", updateScrollState);
     }, [transparentAtTop]);
 
-    const toggleTheme = () => {
-        setIsDark((current) => {
-            const next = !current;
-            document.documentElement.classList.toggle("dark", next);
-            window.localStorage.setItem(
-                "the-village-theme",
-                next ? "dark" : "light",
-            );
-
-            return next;
-        });
+    const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
+        const next = !isDark;
+        setIsDark(next);
+        toggleVillageTheme(next, event);
     };
 
     const dashboardHref = isAdmin

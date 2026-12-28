@@ -1,4 +1,5 @@
 import { Head, Link } from "@inertiajs/react";
+import { CountUpNumber } from "@/components/motion-primitives";
 import VillageLayout from "@/layouts/village-layout";
 
 type DashboardProps = {
@@ -17,13 +18,6 @@ type DashboardProps = {
     }[];
 };
 
-const money = (amount: string | number) =>
-    new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        maximumFractionDigits: 0,
-    }).format(Number(amount));
-
 export default function Dashboard({ stats, pendingEvents }: DashboardProps) {
     return (
         <VillageLayout
@@ -38,31 +32,38 @@ export default function Dashboard({ stats, pendingEvents }: DashboardProps) {
                     </h1>
                 </header>
 
-                <dl className="grid gap-5 border-y border-border py-5 sm:grid-cols-2 lg:grid-cols-5">
+                <dl className="ux-stagger-grid grid gap-5 border-y border-border py-5 sm:grid-cols-2 lg:grid-cols-5">
                     <div>
                         <dt className="text-sm text-muted">Pengguna</dt>
-                        <dd className="mt-1 text-2xl font-bold">{stats.users}</dd>
+                        <dd className="mt-1 text-2xl font-bold">
+                            <CountUpNumber value={stats.users} />
+                        </dd>
                     </div>
                     <div>
                         <dt className="text-sm text-muted">Acara</dt>
-                        <dd className="mt-1 text-2xl font-bold">{stats.events}</dd>
+                        <dd className="mt-1 text-2xl font-bold">
+                            <CountUpNumber value={stats.events} />
+                        </dd>
                     </div>
                     <div>
                         <dt className="text-sm text-muted">Menunggu verifikasi</dt>
                         <dd className="mt-1 text-2xl font-bold">
-                            {stats.pending_events}
+                            <CountUpNumber value={stats.pending_events} />
                         </dd>
                     </div>
                     <div>
                         <dt className="text-sm text-muted">Transaksi</dt>
                         <dd className="mt-1 text-2xl font-bold">
-                            {stats.transactions}
+                            <CountUpNumber value={stats.transactions} />
                         </dd>
                     </div>
                     <div>
                         <dt className="text-sm text-muted">Pendapatan tercatat</dt>
                         <dd className="mt-1 text-xl font-bold">
-                            {money(stats.revenue)}
+                            <CountUpNumber
+                                value={Number(stats.revenue || 0)}
+                                format="currency-idr"
+                            />
                         </dd>
                     </div>
                 </dl>

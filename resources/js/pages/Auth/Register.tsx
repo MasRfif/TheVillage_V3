@@ -42,7 +42,9 @@ export default function Register({ role }: { role: RegistrationRole }) {
 
                 <form onSubmit={submit} className="auth-form">
                     <div className="auth-name-fields">
-                        <div className="auth-field">
+                        <div
+                            className={`auth-field ${form.errors.nama_awal ? "ux-field--error" : ""}`}
+                        >
                             <label htmlFor="nama_awal">Nama depan</label>
                             <input
                                 id="nama_awal"
@@ -77,7 +79,9 @@ export default function Register({ role }: { role: RegistrationRole }) {
                         </div>
                     </div>
 
-                    <div className="auth-field">
+                    <div
+                        className={`auth-field ${form.errors.email ? "ux-field--error" : ""}`}
+                    >
                         <label htmlFor="email">Email</label>
                         <input
                             id="email"
@@ -96,7 +100,9 @@ export default function Register({ role }: { role: RegistrationRole }) {
                         )}
                     </div>
 
-                    <div className="auth-field">
+                    <div
+                        className={`auth-field ${form.errors.password ? "ux-field--error" : ""}`}
+                    >
                         <label htmlFor="password">Password</label>
                         <input
                             id="password"
@@ -135,7 +141,7 @@ export default function Register({ role }: { role: RegistrationRole }) {
                     </div>
 
                     <button type="submit" disabled={form.processing}>
-                        Buat akun
+                        {form.processing ? "Membuat akun..." : "Buat akun"}
                     </button>
                 </form>
 

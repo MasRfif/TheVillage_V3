@@ -18,6 +18,11 @@ import { useMemo, useRef, useState } from "react";
 import PublicEventCard, {
     type PublicEvent,
 } from "@/components/public-event-card";
+import {
+    CountUpNumber,
+    MarkerHighlight,
+    MaskRiseText,
+} from "@/components/motion-primitives";
 import PublicLayout from "@/layouts/public-layout";
 
 type Category = { id: number; nama_category: string };
@@ -146,7 +151,9 @@ export default function HomePage({
                     className="discovery-hero__image"
                 />
                 <div className="discovery-hero__content">
-                    <h1 id="discovery-title">Temukan kegiatan di desamu</h1>
+                    <h1 id="discovery-title">
+                        <MaskRiseText text="Temukan kegiatan di desamu" />
+                    </h1>
                     <p>
                         Jelajahi acara warga, budaya, dan komunitas yang
                         berlangsung di sekitar Anda.
@@ -287,7 +294,7 @@ export default function HomePage({
                     <div
                         key={selectedCategory}
                         ref={eventRowRef}
-                        className="event-row-scroll village-list-swap"
+                        className="event-row-scroll village-list-swap ux-stagger-grid"
                         role="region"
                         aria-label="Daftar acara mendatang"
                     >
@@ -323,7 +330,7 @@ export default function HomePage({
                     <p>Waktu mulai acara dari desa dan komunitas.</p>
                 </div>
                 {schedule.length > 0 ? (
-                    <ol className="schedule-list">
+                    <ol className="schedule-list ux-stagger-grid">
                         {schedule.map((event) => (
                             <li key={event.id} className="schedule-list__item">
                                 <time dateTime={event.tanggal_mulai}>
@@ -358,7 +365,14 @@ export default function HomePage({
                     </div>
                     <div className="rating-summary">
                         <strong>
-                            {ratingCount > 0 ? averageRating.toFixed(1) : "—"}
+                            {ratingCount > 0 ? (
+                                <CountUpNumber
+                                    value={averageRating}
+                                    decimals={1}
+                                />
+                            ) : (
+                                "—"
+                            )}
                         </strong>
                         <span>
                             {ratingCount > 0
@@ -419,7 +433,8 @@ export default function HomePage({
             >
                 <div>
                     <h2 id="organizer-title">
-                        Punya acara desa yang ingin dipromosikan?
+                        Punya acara desa yang ingin{" "}
+                        <MarkerHighlight>dipromosikan</MarkerHighlight>?
                     </h2>
                     <p>
                         Daftarkan sebagai penyelenggara dan kelola acaramu

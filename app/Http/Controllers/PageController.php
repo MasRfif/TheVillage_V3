@@ -11,6 +11,7 @@ use App\Models\Faq;
 use App\Models\Feedback;
 use App\Models\KategoriTiket;
 use App\Models\Tiket;
+use App\Models\TiketUser;
 use App\Models\LokasiPin;
 use App\Models\Rating;
 use App\Models\Statistik;
@@ -175,19 +176,115 @@ class PageController extends Controller
         $stat->increment('view_count');
         $event->setRelation('statistik', $stat->fresh());
 
+        $user = auth()->user();
+        $canReview = false;
+        $userReview = null;
+
+        if ($user) {
+            $canReview = TiketUser::query()
+                ->where('user_id', $user->id)
+                ->whereHas('tiket', fn ($q) => $q->where('event_id', $event->id))
+                ->exists();
+
+            $existingRating = Rating::where('user_id', $user->id)
+                ->where('event_id', $event->id)
+                ->first();
+            $existingFeedback = Feedback::where('user_id', $user->id)
+                ->where('event_id', $event->id)
+                ->latest()
+                ->first();
+
+            if ($existingRating || $existingFeedback) {
+                $userReview = [
+                    'rate' => $existingRating?->rate ?? 5,
+                    'text' => $existingFeedback?->text ?? '',
+                ];
+            }
+        }
+
+        $ratings = Rating::with('user')
+            ->where('event_id', $event->id)
+            ->latest()
+            ->get();
+
+        $feedbackList = Feedback::with('user')
+            ->where('event_id', $event->id)
+            ->latest()
+            ->get();
+
+        $ratingsByUser = $ratings->keyBy('user_id');
+
+        $reviews = $feedbackList->map(function ($fb) use ($ratingsByUser) {
+            $matchedRating = $fb->user_id ? $ratingsByUser->get($fb->user_id) : null;
+
+            return [
+                'id' => $fb->id,
+                'user_name' => $fb->user?->name ?? 'Warga',
+                'rate' => $matchedRating?->rate ?? null,
+                'text' => $fb->text,
+                'created_at' => $fb->created_at?->toIso8601String(),
+            ];
+        })->values();
+
         return Inertia::render('Public/Events/Show', [
             'event' => $event,
-            'ratings' => Rating::with('user')
-                ->where('event_id', $event->id)
-                ->latest()
-                ->limit(10)
-                ->get(),
-            'feedback' => Feedback::with('user')
-                ->where('event_id', $event->id)
-                ->latest()
-                ->limit(10)
-                ->get(),
+            'ratings' => $ratings->take(20)->values(),
+            'feedback' => $feedbackList->take(20)->values(),
+            'reviews' => $reviews,
+            'ratingSummary' => [
+                'average' => $ratings->count() > 0 ? round($ratings->avg('rate'), 1) : null,
+                'count' => $ratings->count(),
+            ],
+            'canReview' => $canReview,
+            'userReview' => $userReview,
         ]);
+    }
+
+    public function eventReviewSubmit(Request $request, int $id)
+    {
+        $event = Event::query()
+            ->where('status_event', 'PUBLISHED')
+            ->where('visibility_type', 'PUBLIC')
+            ->findOrFail($id);
+
+        $user = $request->user();
+
+        $hasTicket = TiketUser::query()
+            ->where('user_id', $user->id)
+            ->whereHas('tiket', fn ($q) => $q->where('event_id', $event->id))
+            ->exists();
+
+        if (! $hasTicket) {
+            return back()->withErrors([
+                'review' => 'Ulasan hanya dapat diberikan oleh peserta yang sudah memiliki tiket acara ini.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'rate' => ['required', 'integer', 'min:1', 'max:5'],
+            'text' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'rate.required' => 'Silakan pilih jumlah bintang penilaian.',
+            'rate.min' => 'Penilaian minimal 1 bintang.',
+            'rate.max' => 'Penilaian maksimal 5 bintang.',
+            'text.required' => 'Ulasan tidak boleh kosong.',
+            'text.min' => 'Ulasan minimal 5 karakter.',
+            'text.max' => 'Ulasan maksimal 1000 karakter.',
+        ]);
+
+        Rating::updateOrCreate(
+            ['user_id' => $user->id, 'event_id' => $event->id],
+            ['rate' => $validated['rate']],
+        );
+
+        Feedback::updateOrCreate(
+            ['user_id' => $user->id, 'event_id' => $event->id],
+            ['text' => trim($validated['text'])],
+        );
+
+        return redirect()
+            ->route('events.show', $event->id)
+            ->with('success', 'Terima kasih! Ulasan dan penilaian Anda berhasil disimpan.');
     }
 
     public function faq()

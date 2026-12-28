@@ -16,7 +16,8 @@ import {
     X,
 } from "lucide-react";
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { toggleVillageTheme } from "@/lib/theme-transition";
 import { useSharedProps } from "@/hooks/use-shared-props";
 
 type BreadcrumbItem = {
@@ -148,17 +149,10 @@ export default function VillageLayout({
             : []),
     ];
 
-    const toggleTheme = () => {
-        setIsDark((current) => {
-            const next = !current;
-            document.documentElement.classList.toggle("dark", next);
-            window.localStorage.setItem(
-                "the-village-theme",
-                next ? "dark" : "light",
-            );
-
-            return next;
-        });
+    const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
+        const next = !isDark;
+        setIsDark(next);
+        toggleVillageTheme(next, event);
     };
 
     const handleLogout = (event: React.FormEvent) => {

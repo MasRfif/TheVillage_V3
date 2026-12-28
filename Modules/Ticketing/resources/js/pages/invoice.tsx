@@ -17,6 +17,9 @@ import {
     Wallet,
 } from "lucide-react";
 import { useState } from "react";
+import type { MouseEvent } from "react";
+import { ParticleBurst } from "@/components/motion-primitives";
+import { toggleVillageTheme } from "@/lib/theme-transition";
 import TicketQrCode from "@/components/ticket-qr-code";
 import { toast } from "@/lib/toast";
 
@@ -175,17 +178,10 @@ export default function Invoice({ transaction, payment }: InvoiceProps) {
                   },
               ];
 
-    const toggleTheme = () => {
-        setIsDark((current) => {
-            const next = !current;
-            document.documentElement.classList.toggle("dark", next);
-            window.localStorage.setItem(
-                "the-village-theme",
-                next ? "dark" : "light",
-            );
-
-            return next;
-        });
+    const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
+        const next = !isDark;
+        setIsDark(next);
+        toggleVillageTheme(next, event);
     };
 
     const copyCode = async (code: string) => {
@@ -199,8 +195,14 @@ export default function Invoice({ transaction, payment }: InvoiceProps) {
         }
     };
 
+    const isConfirmedCelebration =
+        isFree ||
+        transaction.status_pembayaran === "BERHASIL" ||
+        transaction.status_pembayaran === "LUNAS";
+
     return (
         <main className="ticket-stage">
+            <ParticleBurst active={isConfirmedCelebration} />
             <Head
                 title={`E-Ticket #${transaction.id} - ${event?.nama_event ?? "The Village"}`}
             />

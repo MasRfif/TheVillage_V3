@@ -10,6 +10,8 @@ import {
     Trees,
 } from "lucide-react";
 import { useState } from "react";
+import type { MouseEvent } from "react";
+import { toggleVillageTheme } from "@/lib/theme-transition";
 
 type ErrorProps = {
     status: number;
@@ -62,17 +64,10 @@ export default function ErrorPage({ status, message }: ErrorProps) {
     const copy = ERROR_COPY[status] ?? ERROR_COPY[404];
     const StatusIcon = status === 403 ? ShieldAlert : Compass;
 
-    const toggleTheme = () => {
-        setIsDark((current) => {
-            const next = !current;
-            document.documentElement.classList.toggle("dark", next);
-            window.localStorage.setItem(
-                "the-village-theme",
-                next ? "dark" : "light",
-            );
-
-            return next;
-        });
+    const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
+        const next = !isDark;
+        setIsDark(next);
+        toggleVillageTheme(next, event);
     };
 
     const goBack = () => {

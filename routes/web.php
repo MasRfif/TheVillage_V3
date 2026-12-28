@@ -10,6 +10,7 @@ Route::get('/role', [PageController::class, 'role'])->name('role');
 Route::get('/home', [PageController::class, 'home'])->name('home');
 Route::get('/events', [PageController::class, 'events'])->name('events.index');
 Route::get('/events/{id}', [PageController::class, 'eventShow'])->whereNumber('id')->name('events.show');
+Route::post('/events/{id}/review', [PageController::class, 'eventReviewSubmit'])->whereNumber('id')->middleware('auth')->name('events.review');
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');
 Route::post('/faq', [PageController::class, 'faqSubmit'])->middleware('auth')->name('faq.submit');
 Route::get('/map', [PageController::class, 'map'])->name('map');

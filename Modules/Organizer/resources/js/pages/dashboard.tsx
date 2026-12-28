@@ -1,6 +1,7 @@
 import { Head, Link } from "@inertiajs/react";
 import { BarChart3, Eye, ShieldCheck, Ticket, Users, Wallet } from "lucide-react";
 import { FlashMessage } from "@/components/alert-message";
+import { CountUpNumber } from "@/components/motion-primitives";
 import VillageLayout from "@/layouts/village-layout";
 
 type Capabilities = {
@@ -108,13 +109,13 @@ export default function Dashboard({
 
                 <FlashMessage />
 
-                <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <dl className="ux-stagger-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="rounded-2xl border border-border bg-surface p-5">
                         <dt className="text-xs font-medium text-muted">
                             Acara yang diikuti
                         </dt>
                         <dd className="mt-2 text-2xl font-extrabold text-text">
-                            {stats.events}
+                            <CountUpNumber value={stats.events} />
                         </dd>
                     </div>
 
@@ -126,7 +127,10 @@ export default function Dashboard({
                                     Keuangan masuk (Lunas)
                                 </dt>
                                 <dd className="mt-2 text-2xl font-extrabold text-accent">
-                                    {money(stats.revenue)}
+                                    <CountUpNumber
+                                        value={Number(stats.revenue || 0)}
+                                        format="currency-idr"
+                                    />
                                 </dd>
                             </div>
                             <div className="rounded-2xl border border-border bg-surface p-5">
@@ -134,7 +138,9 @@ export default function Dashboard({
                                     Transaksi berhasil
                                 </dt>
                                 <dd className="mt-2 text-2xl font-extrabold text-text">
-                                    {stats.paid_transactions}
+                                    <CountUpNumber
+                                        value={stats.paid_transactions}
+                                    />
                                 </dd>
                             </div>
                         </>
@@ -148,7 +154,9 @@ export default function Dashboard({
                                     Peserta / orang masuk
                                 </dt>
                                 <dd className="mt-2 text-2xl font-extrabold text-text">
-                                    {stats.attendees_count}
+                                    <CountUpNumber
+                                        value={stats.attendees_count}
+                                    />
                                 </dd>
                             </div>
                             <div className="rounded-2xl border border-border bg-surface p-5">

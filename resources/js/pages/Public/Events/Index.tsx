@@ -1,3 +1,4 @@
+import { MaskRiseText } from "@/components/motion-primitives";
 import PublicLayout from "@/layouts/public-layout";
 import PublicEventCard, { type PublicEvent } from "@/components/public-event-card";
 
@@ -22,7 +23,7 @@ export default function Index({
         <PublicLayout>
             <section className="listing-page">
                 <header className="listing-page__heading">
-                    <h1>Semua acara</h1>
+                    <h1><MaskRiseText text="Semua acara" /></h1>
                     <p>Temukan kegiatan dari desa dan komunitas di sekitar Anda.</p>
                 </header>
 
@@ -78,13 +79,13 @@ export default function Index({
                 </p>
 
                 {events.length > 0 ? (
-                    <div className="event-grid">
+                    <div className="event-grid ux-stagger-grid">
                         {events.map((event) => (
                             <PublicEventCard key={event.id} event={event} />
                         ))}
                     </div>
                 ) : (
-                    <p className="empty-message">
+                    <p className="empty-message ux-empty-state">
                         Tidak ada acara yang sesuai. Coba kata kunci atau filter
                         lain.
                     </p>

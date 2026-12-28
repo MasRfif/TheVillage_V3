@@ -24,7 +24,9 @@ export default function Login() {
                 </header>
 
                 <form onSubmit={submit} className="auth-form">
-                    <div className="auth-field">
+                    <div
+                        className={`auth-field ${form.errors.email ? "ux-field--error" : ""}`}
+                    >
                         <label htmlFor="email">Email</label>
                         <input
                             id="email"
@@ -43,7 +45,9 @@ export default function Login() {
                         )}
                     </div>
 
-                    <div className="auth-field">
+                    <div
+                        className={`auth-field ${form.errors.password ? "ux-field--error" : ""}`}
+                    >
                         <label htmlFor="password">Password</label>
                         <input
                             id="password"

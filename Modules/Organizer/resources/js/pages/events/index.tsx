@@ -143,7 +143,7 @@ export default function Events({ events, capabilities }: Props) {
             </div>
 
             {previewing && (
-                <div className="village-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs" onClick={(e) => { if (e.target === e.currentTarget) setPreviewing(null); }}>
+                <div className="village-modal-backdrop fixed inset-0 z-[999] flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs" onClick={(e) => { if (e.target === e.currentTarget) setPreviewing(null); }}>
                     <div className="village-modal-panel max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-border bg-background p-4 sm:p-5">
                         <div className="mb-3 flex items-center justify-between">
                             <h2 className="text-base font-bold text-text">

@@ -1,4 +1,5 @@
 import { AlertTriangle } from "lucide-react";
+import VillagePortal from "@/components/village-portal";
 import { HoldToConfirmButton } from "@/components/motion-primitives";
 
 type ConfirmDialogProps = {
@@ -25,8 +26,9 @@ export function ConfirmDialog({
     if (!open) return null;
 
     return (
+        <VillagePortal>
         <div
-            className="village-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+            className="village-modal-backdrop fixed inset-0 z-[999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
             onClick={(event) => {
                 if (!processing && event.target === event.currentTarget) {
                     onOpenChange(false);
@@ -85,5 +87,6 @@ export function ConfirmDialog({
                 </div>
             </div>
         </div>
+        </VillagePortal>
     );
 }

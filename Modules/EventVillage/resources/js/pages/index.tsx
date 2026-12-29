@@ -419,7 +419,7 @@ export default function Index() {
             </div>
 
             {isAdmin && dialogOpen && (
-                <div className="village-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+                <div className="village-modal-backdrop fixed inset-0 z-[999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
                     <div className="village-modal-panel max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface p-6 text-text shadow-xl">
                         <div className="flex items-center justify-between border-b border-border pb-3">
                             <div>
